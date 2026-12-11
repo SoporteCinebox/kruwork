@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>krüwork · Renta una sala</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#111;min-height:100vh;-webkit-text-size-adjust:100%;}
+.hero{position:relative;background:#D6D0C8;height:150px;overflow:hidden;}
+.luneta{position:absolute;border-radius:50%;}
+.hero-nav{position:relative;z-index:2;padding:1.25rem 1.25rem 0;}
+.kru-logo{font-size:26px;font-weight:900;letter-spacing:-1.5px;color:#111;line-height:1;}
+.kru-sub{font-size:9px;letter-spacing:3px;color:#666;margin-top:2px;}
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;margin-left:5px;vertical-align:middle;background:#111;color:#D6D0C8;}
+.hero-tagline{position:absolute;bottom:14px;left:1.25rem;font-size:13px;font-weight:600;color:#111;z-index:2;}
+.body{background:#fff;min-height:calc(100vh - 150px);}
+.container{max-width:600px;margin:0 auto;padding:1.25rem 1rem;}
+.tabs{display:flex;background:#f5f5f5;border-radius:12px;overflow:hidden;border:1px solid #e0e0e0;margin-bottom:1.25rem;}
+.tab{flex:1;padding:12px;border:none;background:transparent;font-size:14px;cursor:pointer;font-family:inherit;color:#666;font-weight:500;}
+.tab.active{background:#111;color:#fff;font-weight:700;}
+.section{display:none;}
+.section.active{display:block;}
+.sala-list{display:flex;flex-direction:column;gap:10px;}
+.sala-card{border-radius:12px;overflow:hidden;border:1px solid #e0e0e0;}
+.sala-head{background:#3D3D3D;padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;}
+.sala-head-name{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;}
+.sala-status{font-size:11px;font-weight:700;}
+.libre{color:#4ade80;}
+.ocupada{color:#f87171;}
+.sala-body{padding:.75rem 1rem;background:#fff;}
+.sala-cap{font-size:12px;color:#888;}
+.sala-price{background:#F5C800;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:700;color:#111;display:inline-block;margin-top:6px;}
+.badge-sm{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;}
+.badge-podcast{background:#DBEAFE;color:#1D4ED8;}
+.badge-privado{background:#EDE9FE;color:#6D28D9;}
+.card{background:#fff;border-radius:14px;padding:1.25rem;border:1px solid #e0e0e0;}
+label{font-size:13px;color:#555;display:block;margin-bottom:5px;margin-top:14px;font-weight:500;}
+label:first-child{margin-top:0;}
+input,select{width:100%;font-size:16px;font-family:inherit;border:1.5px solid #e0e0e0;border-radius:10px;padding:11px 12px;background:#fff;color:#111;outline:none;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus{border-color:#3D3D3D;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.total-box{background:#f5f5f5;border-radius:10px;padding:.875rem 1rem;margin-top:14px;display:flex;justify-content:space-between;align-items:center;border:1px solid #e0e0e0;}
+.total-label{font-size:13px;color:#666;}
+.total-val{font-size:22px;font-weight:700;color:#111;}
+.btn{width:100%;background:#e0e0e0;color:#999;border:2px solid transparent;padding:14px;border-radius:12px;font-size:15px;cursor:not-allowed;font-family:inherit;font-weight:700;margin-top:14px;transition:all .2s;}
+.btn.ready{background:#F5C800;color:#111;border-color:#111;cursor:pointer;}
+.btn.ready:active{background:#e0b800;}
+.toast{border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:1rem;display:none;font-weight:500;line-height:1.4;}
+.toast-ok{background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;}
+.toast-err{background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;}
+.msg{text-align:center;padding:2.5rem;color:#aaa;font-size:14px;}
+.info-top{font-size:12px;color:#888;text-align:center;margin-bottom:.75rem;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="luneta" style="width:160px;height:160px;background:#7BA7C2;top:-80px;right:-30px;"></div>
+  <div class="luneta" style="width:110px;height:110px;background:#D4745A;bottom:-55px;left:-20px;"></div>
+  <div class="luneta" style="width:70px;height:70px;background:#8FAF6E;bottom:-25px;right:80px;"></div>
+  <div class="luneta" style="width:55px;height:55px;background:#F5C800;top:20px;left:100px;opacity:.4;"></div>
+  <div class="hero-nav">
+    <div>
+      <div class="kru-logo">krüwork <span class="pill">visitante</span></div>
+      <div class="kru-sub">veracruz</div>
+    </div>
+  </div>
+  <div class="hero-tagline">Renta una sala de juntas</div>
+</div>
+
+<div class="body">
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('catalogo',this)">Salas y precios</button>
+      <button class="tab" onclick="showTab('reservar',this)">Reservar</button>
+    </div>
+
+    <div id="tab-catalogo" class="section active">
+      <div class="info-top">Disponibilidad en tiempo real</div>
+      <div id="catalogo-container" class="sala-list">
+        <div class="msg">Cargando salas...</div>
+      </div>
+    </div>
+
+    <div id="tab-reservar" class="section">
+      <div class="card">
+        <div id="toast-ok" class="toast toast-ok"></div>
+        <div id="toast-err" class="toast toast-err"></div>
+        <label>Nombre completo *</label>
+        <input type="text" id="f-cliente" placeholder="Tu nombre completo" autocomplete="name" oninput="checkReady()">
+        <label>Empresa (opcional)</label>
+        <input type="text" id="f-empresa" placeholder="Nombre de tu empresa" autocomplete="organization">
+        <label>Sala *</label>
+        <select id="f-sala" onchange="calcTotal();checkReady()"></select>
+        <div class="row2">
+          <div><label>Fecha *</label><input type="date" id="f-fecha" oninput="checkReady()"></div>
+          <div><label>Hora inicio *</label><input type="time" id="f-inicio" step="1800" oninput="checkReady()"></div>
+        </div>
+        <label>Duración *</label>
+        <select id="f-dur" onchange="calcTotal()">
+          <option value="30">30 minutos</option>
+          <option value="60" selected>1 hora</option>
+          <option value="90">1 hora 30 min</option>
+          <option value="120">2 horas</option>
+          <option value="180">3 horas</option>
+          <option value="240">4 horas</option>
+        </select>
+        <label>Notas (opcional)</label>
+        <input type="text" id="f-notas" placeholder="Ej: necesito proyector">
+        <div class="total-box">
+          <span class="total-label">Total estimado</span>
+          <span class="total-val" id="f-total">$0 MXN</span>
+        </div>
+        <button class="btn" id="btn-reservar" onclick="enviarReservacion()">Confirmar reservación</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyK-0M5PlhXzw3cQhzYph82EVDNLG3iGcbJLuktFn22VyAesYGyIzb5XeG02lVkDdMwmw/exec';
+var SALAS = [];
+var reservaciones = [];
+
+function showTab(t,btn){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+t).classList.add('active');
+  btn.classList.add('active');
+  if(t==='catalogo') cargarCatalogo();
+  if(t==='reservar') poblarSalas();
+}
+function toMins(h){var p=h.split(':');return parseInt(p[0])*60+parseInt(p[1]);}
+function toHora(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function horaFin(inicio,dur){return toHora(toMins(inicio)+parseInt(dur));}
+function tipoBadge(tipo){
+  if(tipo==='podcast') return '<span class="badge-sm badge-podcast">Podcast</span>';
+  if(tipo==='privado') return '<span class="badge-sm badge-privado">Privado</span>';
+  return '';
+}
+function tipoLabel(tipo){
+  if(tipo==='podcast') return 'Estudio de podcast';
+  if(tipo==='privado') return 'Sala privada';
+  return 'Sala de juntas';
+}
+function tipoIcono(tipo){
+  if(tipo==='podcast') return '🎙 Equipo incluido';
+  if(tipo==='privado') return '🔒 Acceso privado';
+  return '📺 Proyector';
+}
+function cargarCatalogo(){
+  var c = document.getElementById('catalogo-container');
+  c.innerHTML = '<div class="msg">Cargando...</div>';
+  fetch(API+'?action=getReservaciones')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      reservaciones = data || [];
+      var hoy = new Date().toISOString().split('T')[0];
+      var ahora = new Date().toTimeString().slice(0,5);
+      var html = '';
+      SALAS.forEach(function(s){
+        var ocupada = false;
+        reservaciones.forEach(function(r){
+          if(r.sala===s.nombre&&r.fecha===hoy&&r.inicio<=ahora&&horaFin(r.inicio,r.dur)>ahora) ocupada=true;
+        });
+        html += '<div class="sala-card"><div class="sala-head">'
+          +'<span class="sala-head-name">'+s.nombre+' '+tipoBadge(s.tipo)+'</span>'
+          +'<span class="sala-status '+(ocupada?'ocupada':'libre')+'">'+(ocupada?'● Ocupada':'● Libre')+'</span>'
+          +'</div><div class="sala-body">'
+          +'<div class="sala-cap">'+tipoLabel(s.tipo)+' · Cap. '+s.cap+' personas · '+tipoIcono(s.tipo)+'</div>'
+          +'<div class="sala-price">$'+s.precio.toLocaleString()+' MXN / hr</div>'
+          +'</div></div>';
+      });
+      c.innerHTML = html || '<div class="msg">Sin datos.</div>';
+    })
+    .catch(function(){
+      c.innerHTML = '<div class="msg">Error al cargar. Recarga la página.</div>';
+    });
+}
+function poblarSalas(){
+  var sel = document.getElementById('f-sala');
+  if(!sel || SALAS.length===0) return;
+  sel.innerHTML = '';
+  SALAS.forEach(function(s){
+    var opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.nombre+(s.tipo!=='sala'?' ('+s.tipo+')':'')+' · $'+s.precio+'/hr';
+    sel.appendChild(opt);
+  });
+  document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+  calcTotal();
+}
+function calcTotal(){
+  if(SALAS.length===0) return;
+  var salaId = parseInt(document.getElementById('f-sala').value);
+  var dur = parseInt(document.getElementById('f-dur').value);
+  var sala = null;
+  SALAS.forEach(function(s){if(s.id===salaId) sala=s;});
+  if(!sala) return;
+  document.getElementById('f-total').textContent = '$'+Math.round(sala.precio*(dur/60)).toLocaleString()+' MXN';
+}
+function checkReady(){
+  var cliente = document.getElementById('f-cliente').value.trim();
+  var fecha = document.getElementById('f-fecha').value;
+  var inicio = document.getElementById('f-inicio').value;
+  var btn = document.getElementById('btn-reservar');
+  if(cliente && fecha && inicio){ btn.classList.add('ready'); }
+  else { btn.classList.remove('ready'); }
+}
+function hayConflicto(salaId,fecha,inicio,dur){
+  var fin = horaFin(inicio,dur); var nombre = '';
+  SALAS.forEach(function(s){if(s.id===salaId) nombre=s.nombre;});
+  for(var i=0;i<reservaciones.length;i++){
+    var r=reservaciones[i];
+    if(r.sala===nombre&&r.fecha===fecha){var rf=horaFin(r.inicio,r.dur);if(inicio<rf&&fin>r.inicio) return true;}
+  }
+  return false;
+}
+function enviarReservacion(){
+  var btn = document.getElementById('btn-reservar');
+  if(!btn.classList.contains('ready')) return;
+  var cliente=document.getElementById('f-cliente').value.trim();
+  var empresa=document.getElementById('f-empresa').value.trim();
+  var salaId=parseInt(document.getElementById('f-sala').value);
+  var fecha=document.getElementById('f-fecha').value;
+  var inicio=document.getElementById('f-inicio').value;
+  var dur=document.getElementById('f-dur').value;
+  var notas=document.getElementById('f-notas').value.trim();
+  var errEl=document.getElementById('toast-err');
+  var okEl=document.getElementById('toast-ok');
+  errEl.style.display='none'; okEl.style.display='none';
+  var sala=null; SALAS.forEach(function(s){if(s.id===salaId) sala=s;});
+  if(hayConflicto(salaId,fecha,inicio,dur)){
+    errEl.textContent='Esa sala ya está reservada en ese horario. Elige otro.';
+    errEl.style.display='block'; return;
+  }
+  btn.disabled=true; btn.textContent='Guardando...';
+  var params = 'action=guardarReservacion'
+    +'&cliente='+encodeURIComponent(cliente)
+    +'&empresa='+encodeURIComponent(empresa)
+    +'&sala='+encodeURIComponent(sala.nombre)
+    +'&fecha='+encodeURIComponent(fecha)
+    +'&inicio='+encodeURIComponent(inicio)
+    +'&dur='+encodeURIComponent(dur)
+    +'&notas='+encodeURIComponent(notas);
+  fetch(API+'?'+params)
+  .then(function(r){return r.json();})
+  .then(function(res){
+    if(res.ok){
+      okEl.textContent='✓ Reservación confirmada. Código: '+res.id+' · Total: $'+res.total.toLocaleString()+' MXN';
+      okEl.style.display='block';
+      document.getElementById('f-cliente').value='';
+      document.getElementById('f-empresa').value='';
+      document.getElementById('f-inicio').value='';
+      document.getElementById('f-notas').value='';
+      btn.classList.remove('ready');
+      cargarCatalogo();
+    } else {
+      errEl.textContent='Error: '+(res.error||'intenta de nuevo.'); errEl.style.display='block';
+    }
+    btn.disabled=false; btn.textContent='Confirmar reservación';
+  })
+  .catch(function(){
+    errEl.textContent='Error de conexión. Intenta de nuevo.'; errEl.style.display='block';
+    btn.disabled=false; btn.textContent='Confirmar reservación';
+  });
+}
+fetch(API+'?action=getSALAS')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    SALAS = data;
+    poblarSalas();
+    cargarCatalogo();
+  });
+document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
