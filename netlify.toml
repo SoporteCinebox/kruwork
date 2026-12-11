@@ -3,17 +3,16 @@
   to = "https://script.google.com/macros/s/AKfycbxuh-Tnt6pBmGwptEkyQ_ocuT2jBrhKkt9SNeHiiqFDj-C7mXYs1FPoKmMVqGABZ3uzEA/exec"
   status = 200
   force = true
-  [redirects.headers]
-    Access-Control-Allow-Origin = "*"
-    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
-    Access-Control-Allow-Headers = "Content-Type"
 
 [[redirects]]
   from = "/api/visitantes"
   to = "https://script.google.com/macros/s/AKfycbyK-0M5PlhXzw3cQhzYph82EVDNLG3iGcbJLuktFn22VyAesYGyIzb5XeG02lVkDdMwmw/exec"
   status = 200
   force = true
-  [redirects.headers]
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
     Access-Control-Allow-Origin = "*"
     Access-Control-Allow-Methods = "GET, POST, OPTIONS"
     Access-Control-Allow-Headers = "Content-Type"
