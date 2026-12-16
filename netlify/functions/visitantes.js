@@ -1,4 +1,4 @@
-const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbyK-0M5PlhXzw3cQhzYph82EVDNLG3iGcbJLuktFn22VyAesYGyIzb5XeG02lVkDdMwmw/exec';
+const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbwY1Vjqj2eKSqroggzQHAzAF_ea_grNIK8-p2PFT_k17eQvDfV1QX6Ff5L4xyNK_JRw9A/exec';
 
 exports.handler = async function(event) {
   const params = event.queryStringParameters || {};
