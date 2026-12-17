@@ -230,40 +230,53 @@ function enviarReservacion(){
   var okEl=document.getElementById('toast-ok');
   errEl.style.display='none'; okEl.style.display='none';
   var sala=null; SALAS.forEach(function(s){if(s.id===salaId) sala=s;});
-  if(hayConflicto(salaId,fecha,inicio,dur)){
-    errEl.textContent='Esa sala ya está reservada en ese horario. Elige otro.';
-    errEl.style.display='block'; return;
-  }
-  btn.disabled=true; btn.textContent='Guardando...';
-  var params = 'action=guardarReservacion'
-    +'&cliente='+encodeURIComponent(cliente)
-    +'&empresa='+encodeURIComponent(empresa)
-    +'&sala='+encodeURIComponent(sala.nombre)
-    +'&fecha='+encodeURIComponent(fecha)
-    +'&inicio='+encodeURIComponent(inicio)
-    +'&dur='+encodeURIComponent(dur)
-    +'&notas='+encodeURIComponent(notas);
-  fetch(API+'?'+params)
-  .then(function(r){return r.json();})
-  .then(function(res){
-    if(res.ok){
-      okEl.textContent='✓ Reservación confirmada. Código: '+res.id+' · Total: $'+res.total.toLocaleString()+' MXN';
-      okEl.style.display='block';
-      document.getElementById('f-cliente').value='';
-      document.getElementById('f-empresa').value='';
-      document.getElementById('f-inicio').value='';
-      document.getElementById('f-notas').value='';
-      btn.classList.remove('ready');
-      cargarCatalogo();
-    } else {
-      errEl.textContent='Error: '+(res.error||'intenta de nuevo.'); errEl.style.display='block';
-    }
-    btn.disabled=false; btn.textContent='Confirmar reservación';
-  })
-  .catch(function(){
-    errEl.textContent='Error de conexión. Intenta de nuevo.'; errEl.style.display='block';
-    btn.disabled=false; btn.textContent='Confirmar reservación';
-  });
+  btn.disabled=true; btn.textContent='Verificando...';
+  fetch(API+'?action=getReservaciones')
+    .then(function(r){return r.json();})
+    .then(function(resActuales){
+      reservaciones = resActuales || [];
+      if(hayConflicto(salaId,fecha,inicio,dur)){
+        errEl.textContent='Esa sala ya está reservada en ese horario. Elige otro.';
+        errEl.style.display='block';
+        btn.disabled=false; btn.textContent='Confirmar reservación';
+        return;
+      }
+      btn.textContent='Guardando...';
+      var params = 'action=guardarReservacion'
+        +'&cliente='+encodeURIComponent(cliente)
+        +'&empresa='+encodeURIComponent(empresa)
+        +'&sala='+encodeURIComponent(sala.nombre)
+        +'&fecha='+encodeURIComponent(fecha)
+        +'&inicio='+encodeURIComponent(inicio)
+        +'&dur='+encodeURIComponent(dur)
+        +'&notas='+encodeURIComponent(notas);
+      fetch(API+'?'+params)
+      .then(function(r){return r.json();})
+      .then(function(res){
+        if(res.ok){
+          okEl.textContent='✓ Reservación confirmada. Código: '+res.id+' · Total: $'+res.total.toLocaleString()+' MXN';
+          okEl.style.display='block';
+          document.getElementById('f-cliente').value='';
+          document.getElementById('f-empresa').value='';
+          document.getElementById('f-inicio').value='';
+          document.getElementById('f-notas').value='';
+          btn.classList.remove('ready');
+          cargarCatalogo();
+        } else {
+          errEl.textContent='Error: '+(res.error||'intenta de nuevo.'); errEl.style.display='block';
+        }
+        btn.disabled=false; btn.textContent='Confirmar reservación';
+      })
+      .catch(function(){
+        errEl.textContent='Error de conexión. Intenta de nuevo.'; errEl.style.display='block';
+        btn.disabled=false; btn.textContent='Confirmar reservación';
+      });
+    })
+    .catch(function(){
+      errEl.textContent='Error al verificar disponibilidad. Intenta de nuevo.';
+      errEl.style.display='block';
+      btn.disabled=false; btn.textContent='Confirmar reservación';
+    });
 }
 fetch(API+'?action=getSALAS')
   .then(function(r){return r.json();})
