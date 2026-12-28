@@ -179,16 +179,23 @@ function renderDisponibilidad(){
   var ahora = new Date().toTimeString().slice(0,5);
   var html = '';
   SALAS.forEach(function(s,idx){
-    var ocupada = false; var inicio=''; var hasta='';
+    var reservas = [];
     reservaciones.forEach(function(r){
-      if(r.sala===s.nombre&&r.fecha===hoy&&r.inicio<=ahora&&horaFin(r.inicio,r.dur)>ahora){
-        ocupada=true; inicio=r.inicio; hasta=horaFin(r.inicio,r.dur);
+      if(r.sala===s.nombre&&r.fecha===hoy&&horaFin(r.inicio,r.dur)>ahora){
+        reservas.push(r);
       }
     });
-    var badge = ocupada?'<span class="sala-status ocupada">● Ocupada</span>':'<span class="sala-status libre">● Libre</span>';
-    var info = ocupada
-      ?'<div class="sala-hasta">Reservada de '+fmt12(inicio)+' a '+fmt12(hasta)+'</div>'
-      :'';
+    reservas.sort(function(a,b){return a.inicio.localeCompare(b.inicio);});
+    var ocupada = reservas.length > 0;
+    var badge = ocupada?'<span class="sala-status ocupada">● Reservada</span>':'<span class="sala-status libre">● Libre</span>';
+    var info = '';
+    if(ocupada){
+      info = reservas.map(function(r){
+        var activa = r.inicio<=ahora;
+        var label = activa ? 'En uso ahora' : 'Próxima reserva';
+        return '<div class="sala-hasta">'+label+': '+fmt12(r.inicio)+' – '+fmt12(horaFin(r.inicio,r.dur))+'</div>';
+      }).join('');
+    }
     html += '<div class="sala-card"><div class="sala-head c'+idx+'">'
       +'<span class="sala-head-name">'+s.nombre+' '+tipoBadge(s.tipo)+'</span>'+badge
       +'</div><div class="sala-body"><div class="sala-cap">Cap. '+s.cap+' personas</div>'+info+'</div></div>';
