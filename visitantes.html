@@ -23,8 +23,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .section.active{display:block;}
 .sala-list{display:flex;flex-direction:column;gap:10px;}
 .sala-card{border-radius:12px;overflow:hidden;border:1px solid #e0e0e0;}
-.sala-head{background:#3D3D3D;padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;}
+.sala-head{padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;}
 .sala-head-name{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;}
+.sala-head.c0{background:#D4745A;}
+.sala-head.c1{background:#8FAF6E;}
+.sala-head.c2{background:#7BA7C2;}
+.sala-head.c3{background:#C4873A;}
+.sala-head.c4{background:#9B7DB8;}
+.sala-head.c5{background:#4A9B8E;}
 .sala-status{font-size:11px;font-weight:700;}
 .libre{color:#4ade80;}
 .ocupada{color:#f87171;}
@@ -148,6 +154,11 @@ function tipoIcono(tipo){
   if(tipo==='privado') return '🔒 Acceso privado';
   return '📺 Proyector';
 }
+function fmt12(h){
+  var p=h.split(':'); var hh=parseInt(p[0]); var mm=p[1];
+  var suf=hh>=12?'p.m.':'a.m.'; hh=hh%12||12;
+  return hh+(mm!=='00'?':'+mm:'')+' '+suf;
+}
 function cargarCatalogo(){
   var c = document.getElementById('catalogo-container');
   c.innerHTML = '<div class="msg">Cargando...</div>';
@@ -158,17 +169,23 @@ function cargarCatalogo(){
       var hoy = new Date().toISOString().split('T')[0];
       var ahora = new Date().toTimeString().slice(0,5);
       var html = '';
-      SALAS.forEach(function(s){
-        var ocupada = false;
+      SALAS.forEach(function(s,idx){
+        var ocupada = false; var ini=''; var fin='';
         reservaciones.forEach(function(r){
-          if(r.sala===s.nombre&&r.fecha===hoy&&r.inicio<=ahora&&horaFin(r.inicio,r.dur)>ahora) ocupada=true;
+          if(r.sala===s.nombre&&r.fecha===hoy&&r.inicio<=ahora&&horaFin(r.inicio,r.dur)>ahora){
+            ocupada=true; ini=r.inicio; fin=horaFin(r.inicio,r.dur);
+          }
         });
-        html += '<div class="sala-card"><div class="sala-head">'
+        var horario = ocupada
+          ?'<div style="font-size:12px;color:#DC2626;margin-top:4px;font-weight:600;">Reservada de '+fmt12(ini)+' a '+fmt12(fin)+'</div>'
+          :'';
+        html += '<div class="sala-card"><div class="sala-head c'+idx+'">'
           +'<span class="sala-head-name">'+s.nombre+' '+tipoBadge(s.tipo)+'</span>'
           +'<span class="sala-status '+(ocupada?'ocupada':'libre')+'">'+(ocupada?'● Ocupada':'● Libre')+'</span>'
           +'</div><div class="sala-body">'
           +'<div class="sala-cap">'+tipoLabel(s.tipo)+' · Cap. '+s.cap+' personas · '+tipoIcono(s.tipo)+'</div>'
           +'<div class="sala-price">$'+s.precio.toLocaleString()+' MXN / hr</div>'
+          +horario
           +'</div></div>';
       });
       c.innerHTML = html || '<div class="msg">Sin datos.</div>';

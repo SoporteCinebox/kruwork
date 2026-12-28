@@ -30,8 +30,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 /* SALA CARDS */
 .sala-list{display:flex;flex-direction:column;gap:10px;}
 .sala-card{border-radius:12px;overflow:hidden;border:1px solid #e0e0e0;}
-.sala-head{background:#111;padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;}
+.sala-head{padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;}
 .sala-head-name{font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;}
+.sala-head.c0{background:#D4745A;}
+.sala-head.c1{background:#8FAF6E;}
+.sala-head.c2{background:#7BA7C2;}
+.sala-head.c3{background:#C4873A;}
+.sala-head.c4{background:#9B7DB8;}
+.sala-head.c5{background:#4A9B8E;}
 .sala-status{font-size:11px;font-weight:700;}
 .libre{color:#4ade80;}
 .ocupada{color:#f87171;}
@@ -162,21 +168,28 @@ function cargarDisponibilidad(){
   });
 }
 
+function fmt12(h){
+  var p=h.split(':'); var hh=parseInt(p[0]); var mm=p[1];
+  var suf=hh>=12?'p.m.':'a.m.'; hh=hh%12||12;
+  return hh+(mm!=='00'?':'+mm:'')+' '+suf;
+}
 function renderDisponibilidad(){
   var c = document.getElementById('salas-container');
   var hoy = new Date().toISOString().split('T')[0];
   var ahora = new Date().toTimeString().slice(0,5);
   var html = '';
-  SALAS.forEach(function(s){
-    var ocupada = false; var hasta = '';
+  SALAS.forEach(function(s,idx){
+    var ocupada = false; var inicio=''; var hasta='';
     reservaciones.forEach(function(r){
       if(r.sala===s.nombre&&r.fecha===hoy&&r.inicio<=ahora&&horaFin(r.inicio,r.dur)>ahora){
-        ocupada=true; hasta=horaFin(r.inicio,r.dur);
+        ocupada=true; inicio=r.inicio; hasta=horaFin(r.inicio,r.dur);
       }
     });
     var badge = ocupada?'<span class="sala-status ocupada">● Ocupada</span>':'<span class="sala-status libre">● Libre</span>';
-    var info = ocupada?'<div class="sala-hasta">Hasta las '+hasta+'</div>':'';
-    html += '<div class="sala-card"><div class="sala-head">'
+    var info = ocupada
+      ?'<div class="sala-hasta">Reservada de '+fmt12(inicio)+' a '+fmt12(hasta)+'</div>'
+      :'';
+    html += '<div class="sala-card"><div class="sala-head c'+idx+'">'
       +'<span class="sala-head-name">'+s.nombre+' '+tipoBadge(s.tipo)+'</span>'+badge
       +'</div><div class="sala-body"><div class="sala-cap">Cap. '+s.cap+' personas</div>'+info+'</div></div>';
   });
